@@ -69,9 +69,11 @@ export async function answerHelp(history: HelpMessage[], locale: Locale): Promis
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-        max_tokens: 700,
-        temperature: 0.3,
+        // gpt-4o-mini shut down on 2027-01-14 → gpt-6-luna (cheaper). Reasoning model: max_completion_tokens,
+        // effort "none"; temperature is dropped because reasoning models may reject it.
+        model: process.env.OPENAI_MODEL || "gpt-6-luna",
+        reasoning_effort: "none",
+        max_completion_tokens: 700,
         messages: [
           { role: "system", content: `${DASHBOARD_GUIDE}\n\n${langLine}` },
           ...history.slice(-12).map((m) => ({ role: m.role, content: m.content })),

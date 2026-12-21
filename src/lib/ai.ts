@@ -2,8 +2,8 @@ import "server-only";
 
 /**
  * Summarize a resume PDF into a short Korean blurb suitable for showing to
- * teammates (in place of the private full file). Uses OpenAI (gpt-4o-mini reads
- * the PDF directly). Returns null if no API key is configured or the call
+ * teammates (in place of the private full file). Uses OpenAI (gpt-6-luna reads
+ * the PDF directly; gpt-4o-mini shut down on 2027-01-14). Returns null if no API key is configured or the call
  * fails — the caller should treat that as "no summary".
  */
 export async function summarizeResumePdf(pdfBytes: Buffer): Promise<string | null> {
@@ -20,8 +20,11 @@ export async function summarizeResumePdf(pdfBytes: Buffer): Promise<string | nul
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-        max_tokens: 500,
+        // gpt-6-luna: OpenAI's successor to gpt-4o-mini and cheaper ($0.10/$0.50 per Mtok). It is a reasoning
+        // model, so it takes max_completion_tokens; effort "none" keeps it as fast and cheap as before.
+        model: process.env.OPENAI_MODEL || "gpt-6-luna",
+        reasoning_effort: "none",
+        max_completion_tokens: 500,
         messages: [
           { role: "system", content: system },
           {
